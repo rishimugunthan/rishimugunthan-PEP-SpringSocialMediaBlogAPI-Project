@@ -1,5 +1,24 @@
 package com.example.controller;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.RequestEntity;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.entity.Account;
+import com.example.entity.Message;
+import com.example.service.AccountService;
+import com.example.service.MessageService;
+import com.example.repository.AccountRepository;
 
 /**
  * TODO: You will need to write your own endpoints and handlers for your controller using Spring. The endpoints you will need can be
@@ -7,6 +26,90 @@ package com.example.controller;
  * where applicable as well as the @ResponseBody and @PathVariable annotations. You should
  * refer to prior mini-project labs and lecture materials for guidance on how a controller may be built.
  */
+
+@RestController
 public class SocialMediaController {
 
+  @Autowired
+  private AccountService accountService;
+
+  @Autowired
+  private MessageService messageService;
+
+  @Autowired AccountRepository accountRepository;
+
+  @PostMapping("/register")
+  public ResponseEntity<Account> register(
+      @RequestBody Account account) {
+        
+    if(account.getUsername() == null || account.getUsername().isBlank() || account.getPassword() == null || account.getPassword().length() < 4) {
+      return ResponseEntity.badRequest().build();
+    }
+
+    if(accountRepository.findByUsername(account.getUsername()) != null) {
+      return ResponseEntity.status(HttpStatus.CONFLICT).build();
+    }
+
+    Account saved = accountService.register(account);
+    return ResponseEntity.ok(saved);
+}
+
+@PostMapping("/login")
+public ResponseEntity<Account> login(@RequestBody Account account) {
+  Account loggedIn = accountService.login(account);
+
+  if(loggedIn == null) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+  }
+  return ResponseEntity.ok(loggedIn);
+}
+
+@PostMapping("/messages")
+public ResponseEntity<Message> createMessage(@RequestBody Message message) {
+  if(message.getPostedBy() == null || message.getMessageText() == null || message.getMessageText().isBlank() || message.getMessageText().length() > 255) {
+    return ResponseEntity.badRequest().build();
+  }
+  if( !accountRepository.existsById(message.getPostedBy())) {
+    return ResponseEntity.badRequest().build();
+  }
+  Message saved = messageService.createMessage(message);
+  return ResponseEntity.ok(saved);
+}
+
+@GetMapping("/messages")
+public ResponseEntity<List<Message>> getAllMessage() {
+  return ResponseEntity.ok(messageService.getAllMessage());
+}
+
+@GetMapping("/messages/{messageId}")
+public ResponseEntity<Message> getMessageById(@PathVariable Integer messageId) {
+  
+  Message message = messageService.getMessageById(messageId);
+  return ResponseEntity.ok(message);
+}
+
+@DeleteMapping("/messages/{messaegId}")
+public ResponseEntity<Integer> deleteMessage(@PathVariable Integer messageId) {
+  Integer deleted = messageService.deleteMessage(messageId);
+
+  return ResponseEntity.ok(deleted);
+}
+
+@PatchMapping("/messages/{messageId}")
+public ResponseEntity<Message> updatedMessage(
+  @PathVariable Integer messaegId,
+  @RequestBody Message message) {
+
+    Message updated = messageService.updatMessage(messaegId, message);
+
+    if(updated == null ) {
+      return ResponseEntity.badRequest().build();
+    }
+    return ResponseEntity.ok(updated);
+  }
+
+  @GetMapping("/accounts/{accountId}/messages")
+  public ResponseEntity<List<Message>> getMessageByAccount(@PathVariable Integer accountId) {
+    return ResponseEntity.ok(messageService.getMessageByAccount(accountId));
+  }
 }
