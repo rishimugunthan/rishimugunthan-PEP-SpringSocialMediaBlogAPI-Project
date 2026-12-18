@@ -88,7 +88,7 @@ public ResponseEntity<Message> getMessageById(@PathVariable Integer messageId) {
   return ResponseEntity.ok(message);
 }
 
-@DeleteMapping("/messages/{messaegId}")
+@DeleteMapping("/messages/{messageId}")
 public ResponseEntity<Integer> deleteMessage(@PathVariable Integer messageId) {
   Integer deleted = messageService.deleteMessage(messageId);
 
@@ -97,10 +97,10 @@ public ResponseEntity<Integer> deleteMessage(@PathVariable Integer messageId) {
 
 @PatchMapping("/messages/{messageId}")
 public ResponseEntity<Message> updatedMessage(
-  @PathVariable Integer messaegId,
+  @PathVariable("messageId") Integer messageId,
   @RequestBody Message message) {
 
-    Message updated = messageService.updatMessage(messaegId, message);
+    Message updated = messageService.updatMessage(messageId, message);
 
     if(updated == null ) {
       return ResponseEntity.badRequest().build();
