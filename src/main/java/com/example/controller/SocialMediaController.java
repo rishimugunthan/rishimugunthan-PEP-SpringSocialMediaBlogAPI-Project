@@ -89,24 +89,31 @@ public ResponseEntity<Message> getMessageById(@PathVariable Integer messageId) {
 }
 
 @DeleteMapping("/messages/{messageId}")
-public ResponseEntity<Integer> deleteMessage(@PathVariable Integer messageId) {
-  Integer deleted = messageService.deleteMessage(messageId);
+public ResponseEntity<Integer> deleteMessage(
+        @PathVariable("messageId") Integer messageId) {
 
-  return ResponseEntity.ok(deleted);
+    Integer deleted = messageService.deleteMessage(messageId);
+
+    if (deleted == 0) {
+        return ResponseEntity.ok().build();
+    }
+
+    return ResponseEntity.ok(deleted);
 }
 
 @PatchMapping("/messages/{messageId}")
-public ResponseEntity<Message> updatedMessage(
-  @PathVariable("messageId") Integer messageId,
-  @RequestBody Message message) {
+public ResponseEntity<Integer> updatedMessage(
+        @PathVariable("messageId") Integer messageId,
+        @RequestBody Message message) {
 
-    Message updated = messageService.updatMessage(messageId, message);
+    Integer updated = messageService.updatMessage(messageId, message);
 
-    if(updated == null ) {
-      return ResponseEntity.badRequest().build();
+    if (updated == null) {
+        return ResponseEntity.badRequest().build();
     }
+
     return ResponseEntity.ok(updated);
-  }
+}
 
   @GetMapping("/accounts/{accountId}/messages")
   public ResponseEntity<List<Message>> getMessageByAccount(@PathVariable Integer accountId) {

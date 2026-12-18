@@ -35,22 +35,26 @@ public class MessageService {
     return 1;
   }
 
-  public Message updatMessage(Integer messageId, Message updatedMessage) {
+  public Integer updatMessage(Integer messageId, Message updatedMessage) {
+
     Message existing = messageRepository.findById(messageId).orElse(null);
 
-    if(existing == null) {
-      return null;
+    if (existing == null) {
+        return null;
     }
 
-    if(updatedMessage.getMessageText() == null ||
-      updatedMessage.getMessageText().isBlank() ||
-      updatedMessage.getMessageText().length() > 255) {
+    if (updatedMessage.getMessageText() == null ||
+        updatedMessage.getMessageText().isBlank() ||
+        updatedMessage.getMessageText().length() > 255) {
         return null;
-      }
+    }
 
-      existing.setMessageText(updatedMessage.getMessageText());
-      return messageRepository.save(existing);
-  }
+    existing.setMessageText(updatedMessage.getMessageText());
+
+    messageRepository.save(existing);
+
+    return 1;
+}
 
   public List<Message> getMessageByAccount(Integer accountId) {
     return messageRepository.findByPostedBy(accountId);
